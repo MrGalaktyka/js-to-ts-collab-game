@@ -1,3 +1,3 @@
 # Bartosz Smoliński
 
-dodać nauczyciela gdy skończę
+dodać nauczyciela jako colaboratorgdy skończę
