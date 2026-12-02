@@ -1,9 +1,9 @@
 // Wspolny kontrakt: nazwy zmiennych i funkcji uzgadnia caly zespol.
-
+import {MAKS_ENERGIA, WERSJA, LICZBA_POKOI, stanPoczatkowy, czyStan, przejscie} from "./engine.ts";
 let stan = stanPoczatkowy();
 
 // SEKCJA A — INFORMACJE I MAPA
-function nazwaPokoju(numer) {
+function nazwaPokoju(numer: number) {
   switch (numer) {
     case 1:
       return stan.drzwi ? "Zaplecze biblioteki" : "???";
@@ -110,7 +110,7 @@ function mapa() {
   }
 }
 
-function wykonajKomende(komenda) {
+function wykonajKomende(komenda: string) {
   let stanPrzed = stan;
   let wynik = przejscie(stanPrzed, komenda);
   stan = wynik.stan;
@@ -135,12 +135,12 @@ function wykonajKomende(komenda) {
 }
 
 // SEKCJA B — RUCH
-function idz(kierunek) {
+function idz(kierunek: string) {
   return wykonajKomende(kierunek);
 }
 
 // SEKCJA C — AKCJE I ZAPIS
-function akcja(co) {
+function akcja(co: string) {
   return wykonajKomende(co);
 }
 

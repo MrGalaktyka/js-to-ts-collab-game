@@ -1,8 +1,25 @@
-const MAKS_ENERGIA = 10;
-const WERSJA = 1;
-const START_POKOJ = 3;
+export const MAKS_ENERGIA: number = 10;
+export const WERSJA: number = 1;
+const START_POKOJ: number = 3;
+interface Stan {
+  pokoj: number,
+  energia: number,
+  karta: boolean,
+  bezpiecznik: boolean,
+  klucz: boolean,
+  kluczOdkryty: boolean,
+  okno: boolean,
+  drzwi: boolean,
+  zasilanie: boolean,
+  koniec: boolean,
+  wygrana: boolean
+}
+interface Pokoje {
+  id: number,
+  nazwa: string
+}
 
-const pokoje = [
+const pokoje: Pokoje[] = [
   { id: 1, nazwa: "Zaplecze Biblioteki" },
   { id: 2, nazwa: "Biblioteka" },
   { id: 3, nazwa: "Recepcja" },
@@ -11,17 +28,17 @@ const pokoje = [
   { id: 6, nazwa: "Wyjście" }
 ];
 
-const LICZBA_POKOI = pokoje.length;
+export const LICZBA_POKOI: number = pokoje.length;
 
-function znajdzPokoj(numer) {
+function znajdzPokoj(numer: number) {
   for (let pokoj of pokoje) {
     if (pokoj.id === numer) return pokoj;
   }
   return undefined;
 }
 
-function stanPoczatkowy() {
-  return {
+export function stanPoczatkowy() {
+  let stanPoczatkowy: Stan = {
     pokoj: START_POKOJ,
     energia: MAKS_ENERGIA,
     karta: false,
@@ -34,9 +51,10 @@ function stanPoczatkowy() {
     koniec: false,
     wygrana: false
   };
+  return stanPoczatkowy;
 }
 
-function czyStan(wartosc) {
+export function czyStan(wartosc: Stan) {
   if (wartosc === null || typeof wartosc !== "object" || Array.isArray(wartosc)) {
     return false;
   }
@@ -47,11 +65,16 @@ function czyStan(wartosc) {
     return false;
   }
 
-  const pola = ["karta", "bezpiecznik", "klucz", "kluczOdkryty", "okno", "drzwi", "zasilanie", "koniec", "wygrana"];
-  for (let pole of pola) {
-    if (typeof wartosc[pole] !== "boolean") {
+  if (typeof wartosc.karta !== "boolean" ||
+    typeof wartosc.bezpiecznik !== "boolean" ||
+    typeof wartosc.klucz !== "boolean" ||
+    typeof wartosc.kluczOdkryty !== "boolean" ||
+    typeof wartosc.okno !== "boolean" ||
+    typeof wartosc.drzwi !== "boolean" ||
+    typeof wartosc.zasilanie !== "boolean" ||
+    typeof wartosc.koniec !== "boolean" ||
+    typeof wartosc.wygrana !== "boolean") {
     return false;
-  }
   }
 
   if (wartosc.bezpiecznik && wartosc.zasilanie) {
@@ -87,7 +110,7 @@ function czyStan(wartosc) {
   return true;
 }
 
-function przejscie(stanPrzed, komenda) {
+export function przejscie(stanPrzed: Stan, komenda: string) {
   if (stanPrzed !== null && typeof stanPrzed === "object" && stanPrzed.koniec) {
     return { stan: stanPrzed, komunikat: "Gra już się skończyła." };
   }
@@ -96,7 +119,7 @@ function przejscie(stanPrzed, komenda) {
     return { stan: stanPrzed, komunikat: "Błędny stan gry." };
   }
 
-  let zmiany = {};
+  let zmiany: Stan = stanPrzed;
   let komunikat = "";
 
   if (komenda === "lewo" || komenda === "prawo") {
@@ -203,11 +226,11 @@ function przejscie(stanPrzed, komenda) {
 
   if (stanPo.wygrana || nowaEnergia === 0) stanPo.koniec = true;
 
-  // if (stanPo.wygrana) {
-  //   komunikat += " Wygrana!";
-  // } else if (stanPo.koniec) {
-  //   komunikat += " Brak energii. Koniec gry.";
-  // }
+  if (stanPo.wygrana) {
+    komunikat += " Wygrana!";
+  } else if (stanPo.koniec) {
+    komunikat += " Brak energii. Koniec gry.";
+  }
 
   return { stan: stanPo, komunikat: komunikat };
 }
