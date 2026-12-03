@@ -1,236 +1,268 @@
-export const MAKS_ENERGIA: number = 10;
-export const WERSJA: number = 1;
-const START_POKOJ: number = 3;
-interface Stan {
-  pokoj: number,
-  energia: number,
-  karta: boolean,
-  bezpiecznik: boolean,
-  klucz: boolean,
-  kluczOdkryty: boolean,
-  okno: boolean,
-  drzwi: boolean,
-  zasilanie: boolean,
-  koniec: boolean,
-  wygrana: boolean
-}
-interface Pokoje {
-  id: number,
-  nazwa: string
+interface Window {
+  silnik: any;
+  gra: any;
 }
 
-const pokoje: Pokoje[] = [
-  { id: 1, nazwa: "Zaplecze Biblioteki" },
-  { id: 2, nazwa: "Biblioteka" },
-  { id: 3, nazwa: "Recepcja" },
-  { id: 4, nazwa: "Magazyn" },
-  { id: 5, nazwa: "Serwerownia" },
-  { id: 6, nazwa: "Wyjście" }
-];
-
-export const LICZBA_POKOI: number = pokoje.length;
-
-function znajdzPokoj(numer: number) {
-  for (let pokoj of pokoje) {
-    if (pokoj.id === numer) return pokoj;
+(() => {
+  const MAKS_ENERGIA: number = 10;
+  const WERSJA: number = 1;
+  const START_POKOJ: number = 3;
+  
+  interface Stan {
+    wersja: number,
+    pokoj: number,
+    energia: number,
+    karta: boolean,
+    bezpiecznik: boolean,
+    klucz: boolean,
+    kluczOdkryty: boolean,
+    okno: boolean,
+    drzwi: boolean,
+    zasilanie: boolean,
+    koniec: boolean,
+    wygrana: boolean  
   }
-  return undefined;
-}
-
-export function stanPoczatkowy() {
-  let stanPoczatkowy: Stan = {
-    pokoj: START_POKOJ,
-    energia: MAKS_ENERGIA,
-    karta: false,
-    bezpiecznik: false,
-    klucz: false,
-    kluczOdkryty: false,
-    okno: false,
-    drzwi: false,
-    zasilanie: false,
-    koniec: false,
-    wygrana: false
-  };
-  return stanPoczatkowy;
-}
-
-export function czyStan(wartosc: Stan) {
-  if (wartosc === null || typeof wartosc !== "object" || Array.isArray(wartosc)) {
-    return false;
-  }
-  if (!Number.isInteger(wartosc.pokoj) || !znajdzPokoj(wartosc.pokoj)) {
-    return false;
-  }
-  if (!Number.isInteger(wartosc.energia) || wartosc.energia < 0 || wartosc.energia > MAKS_ENERGIA) {
-    return false;
+  interface Pokoje {
+    id: number,
+    nazwa: string
   }
 
-  if (typeof wartosc.karta !== "boolean" ||
-    typeof wartosc.bezpiecznik !== "boolean" ||
-    typeof wartosc.klucz !== "boolean" ||
-    typeof wartosc.kluczOdkryty !== "boolean" ||
-    typeof wartosc.okno !== "boolean" ||
-    typeof wartosc.drzwi !== "boolean" ||
-    typeof wartosc.zasilanie !== "boolean" ||
-    typeof wartosc.koniec !== "boolean" ||
-    typeof wartosc.wygrana !== "boolean") {
-    return false;
+  const pokoje: Pokoje[] = [
+    { id: 1, nazwa: "Zaplecze Biblioteki" },
+    { id: 2, nazwa: "Biblioteka" },
+    { id: 3, nazwa: "Recepcja" },
+    { id: 4, nazwa: "Magazyn" },
+    { id: 5, nazwa: "Serwerownia" },
+    { id: 6, nazwa: "Wyjście" }
+  ];
+
+  const LICZBA_POKOI: number = pokoje.length;
+
+  function znajdzPokoj(numer: number) {
+    for (let pokoj of pokoje) {
+      if (pokoj.id === numer) {
+        return pokoj;
+      }
+    }
+    return undefined;
   }
 
-  if (wartosc.bezpiecznik && wartosc.zasilanie) {
-    return false;
-  }
-  if (wartosc.kluczOdkryty && !wartosc.karta) {
-    return false;
-  }
-  if (wartosc.klucz && (!wartosc.karta || !wartosc.kluczOdkryty)) {
-    return false;
-  }
-  if (wartosc.drzwi && !wartosc.klucz) {
-    return false;
-  }
-  if (wartosc.okno && !wartosc.drzwi) {
-    return false;
-  }
-  if (wartosc.pokoj === 1 && !wartosc.drzwi) {
-    return false;
+  function stanPoczatkowy() {
+    let stanPoczatkowy: Stan = {
+      wersja: WERSJA,
+      pokoj: START_POKOJ,
+      energia: MAKS_ENERGIA,
+      karta: false,
+      bezpiecznik: false,
+      klucz: false,
+      kluczOdkryty: false,
+      okno: false,
+      drzwi: false,
+      zasilanie: false,
+      koniec: false,
+      wygrana: false
+    };
+    return stanPoczatkowy;
   }
 
-  if (wartosc.wygrana) {
-    const wyjscieGlowne = wartosc.pokoj === 6 && wartosc.karta && wartosc.zasilanie;
-    const wyjsciePrzezOkno = wartosc.pokoj === 1 && wartosc.okno;
-    if (!wartosc.koniec || (!wyjscieGlowne && !wyjsciePrzezOkno)) {
+  function czyStan(wartosc: Stan) {
+    if (wartosc === null || typeof wartosc !== "object" || Array.isArray(wartosc)) {
       return false;
     }
-  }
-
-  if (wartosc.koniec !== (wartosc.wygrana || wartosc.energia === 0)) {
-    return false;
-  }
-  return true;
-}
-
-export function przejscie(stanPrzed: Stan, komenda: string) {
-  if (stanPrzed !== null && typeof stanPrzed === "object" && stanPrzed.koniec) {
-    return { stan: stanPrzed, komunikat: "Gra już się skończyła." };
-  }
-
-  if (!czyStan(stanPrzed)) {
-    return { stan: stanPrzed, komunikat: "Błędny stan gry." };
-  }
-
-  let zmiany: Stan = stanPrzed;
-  let komunikat = "";
-
-  if (komenda === "lewo" || komenda === "prawo") {
-    let krok = komenda === "prawo" ? 1 : -1;
-    let numerDocelowy = stanPrzed.pokoj + krok;
-    let pokojDocelowy = znajdzPokoj(numerDocelowy);
-
-    if (pokojDocelowy === undefined) {
-      return { stan: stanPrzed, komunikat: "Ściana." };
+    if (wartosc.wersja !== WERSJA) {
+      return false;
     }
-    if (stanPrzed.pokoj === 2 && komenda === "lewo" && !stanPrzed.drzwi) {
-      return { stan: stanPrzed, komunikat: "Drzwi są zamknięte. Użyj akcja('otworz')" };
+    if (!Number.isInteger(wartosc.pokoj) || !znajdzPokoj(wartosc.pokoj)) {
+      return false;
+    }
+    if (!Number.isInteger(wartosc.energia) || wartosc.energia < 0 || wartosc.energia > MAKS_ENERGIA) {
+      return false;
     }
 
-    zmiany.pokoj = numerDocelowy;
-    komunikat = "Przechodzisz do pokoju " + numerDocelowy + ".";
-  } else {
-    switch (komenda) {
-      case "karta":
-        if (stanPrzed.pokoj !== 3) {
-          return { stan: stanPrzed, komunikat: "Tutaj nie ma karty." };
-        }
-        if (!stanPrzed.karta) {
-          zmiany.karta = true;
-          komunikat = "Zabierasz kartę.";
-        } else if (!stanPrzed.kluczOdkryty && !stanPrzed.klucz) {
-          let nowyStan = { ...stanPrzed, kluczOdkryty: true };
-          return { stan: nowyStan, komunikat: "Nie ma już karty. Ale obok Biblii JavaScript, która lezy na szafce widzisz klucz. Użyj akcja('klucz')." };
-        } else if (stanPrzed.kluczOdkryty && !stanPrzed.klucz) {
-          return { stan: stanPrzed, komunikat: "Klucz jest na szafce. Użyj akcja('klucz')." };
-        } else {
-          return { stan: stanPrzed, komunikat: "Nie ma już karty." };
-        }
-        break;
+    if (typeof wartosc.karta !== "boolean" ||
+      typeof wartosc.bezpiecznik !== "boolean" ||
+      typeof wartosc.klucz !== "boolean" ||
+      typeof wartosc.kluczOdkryty !== "boolean" ||
+      typeof wartosc.okno !== "boolean" ||
+      typeof wartosc.drzwi !== "boolean" ||
+      typeof wartosc.zasilanie !== "boolean" ||
+      typeof wartosc.koniec !== "boolean" ||
+      typeof wartosc.wygrana !== "boolean") {
+      return false;
+    }
 
-      case "klucz":
-        if (stanPrzed.pokoj !== 3 || stanPrzed.klucz || !stanPrzed.karta || !stanPrzed.kluczOdkryty) {
-          return { stan: stanPrzed, komunikat: "Nie ma tu klucza." };
-        }
-        zmiany.klucz = true;
-        komunikat = "Zabierasz klucz. Otworzysz nim drzwi w bibliotece.";
-        break;
+    if (wartosc.bezpiecznik && wartosc.zasilanie) {
+      return false;
+    }
+    if (wartosc.kluczOdkryty && !wartosc.karta) {
+      return false;
+    }
+    if (wartosc.klucz && (!wartosc.karta || !wartosc.kluczOdkryty)) {
+      return false;
+    }
+    if (wartosc.drzwi && !wartosc.klucz) {
+      return false;
+    }
+    if (wartosc.okno && !wartosc.drzwi) {
+      return false;
+    }
+    if (wartosc.pokoj === 1 && !wartosc.drzwi) {
+      return false;
+    }
 
-      case "bezpiecznik":
-        if (stanPrzed.pokoj !== 4 || stanPrzed.bezpiecznik || stanPrzed.zasilanie) {
-          return { stan: stanPrzed, komunikat: "Nie ma tu bezpiecznika." };
-        }
-        zmiany.bezpiecznik = true;
-        komunikat = "Zabierasz bezpiecznik.";
-        break;
+    if (wartosc.wygrana) {
+      const wyjscieGlowne: boolean = wartosc.pokoj === 6 && wartosc.karta && wartosc.zasilanie;
+      const wyjsciePrzezOkno: boolean = wartosc.pokoj === 1 && wartosc.okno;
+      if (!wartosc.koniec || (!wyjscieGlowne && !wyjsciePrzezOkno)) {
+        return false;
+      }
+    }
 
-      case "napraw":
-        if (stanPrzed.pokoj !== 5 || stanPrzed.zasilanie) {
-          return { stan: stanPrzed, komunikat: "Nie ma tu nic do naprawy." };
-        }
-        if (!stanPrzed.bezpiecznik) {
-          return { stan: stanPrzed, komunikat: "Nie masz bezpiecznika." };
-        }
-        zmiany.bezpiecznik = false;
-        zmiany.zasilanie = true;
-        komunikat = "Naprawiasz zasilanie.";
-        break;
+    if (wartosc.koniec !== (wartosc.wygrana || wartosc.energia === 0)) {
+      return false;
+    }
+    return true;
+  }
 
-      case "otworz":
-        if (stanPrzed.pokoj === 2) {
-          if (stanPrzed.drzwi) return { stan: stanPrzed, komunikat: "Drzwi są już otwarte." };
-          if (!stanPrzed.klucz) {
-            return { stan: stanPrzed, komunikat: stanPrzed.kluczOdkryty ? "Nie masz klucza." : "Nie ma tu nic do otwarcia." };
+  function przejscie(stanPrzed: Stan, komenda: string) {
+    if (stanPrzed !== null && typeof stanPrzed === "object" && stanPrzed.koniec) {
+      return { stan: stanPrzed, komunikat: "Gra już się skończyła." };
+    }
+
+    if (!czyStan(stanPrzed)) {
+      return { stan: stanPrzed, komunikat: "Błędny stan gry." };
+    }
+
+    let zmiany: Stan = stanPrzed;
+    let komunikat: string = "";
+
+    if (komenda === "lewo" || komenda === "prawo") {
+      let krok: number = komenda === "prawo" ? 1 : -1;
+      let numerDocelowy: number = stanPrzed.pokoj + krok;
+      let pokojDocelowy = znajdzPokoj(numerDocelowy) as number | undefined;
+
+      if (pokojDocelowy === undefined) {
+        return { stan: stanPrzed, komunikat: "Ściana." };
+      }
+      if (stanPrzed.pokoj === 2 && komenda === "lewo" && !stanPrzed.drzwi) {
+        return { stan: stanPrzed, komunikat: "Drzwi są zamknięte. Użyj akcja('otworz')" };
+      }
+
+      zmiany.pokoj = numerDocelowy;
+      komunikat = "Przechodzisz do pokoju " + numerDocelowy + ".";
+    } else {
+      switch (komenda) {
+        case "karta":
+          if (stanPrzed.pokoj !== 3) {
+            return { stan: stanPrzed, komunikat: "Tutaj nie ma karty." };
           }
-          zmiany.drzwi = true;
-          komunikat = "Otwierasz drzwi do zaplecza.";
-        } else if (stanPrzed.pokoj === 1) {
-          if (stanPrzed.okno) return { stan: stanPrzed, komunikat: "Okno jest już otwarte." };
-          if (!stanPrzed.klucz) return { stan: stanPrzed, komunikat: "Nie masz klucza." };
-          zmiany.okno = true;
-          komunikat = "Otwierasz okno. Użyj akcja('wyjdz')";
-        } else {
-          return { stan: stanPrzed, komunikat: "Nie ma tu nic do otwarcia." };
-        }
-        break;
+          if (!stanPrzed.karta) {
+            zmiany.karta = true;
+            komunikat = "Zabierasz kartę.";
+          } else if (!stanPrzed.kluczOdkryty && !stanPrzed.klucz) {
+            let nowyStan: Stan = { ...stanPrzed, kluczOdkryty: true };
+            return { stan: nowyStan, komunikat: "Nie ma już karty. Ale obok Biblii JavaScript, która lezy na szafce widzisz klucz. Użyj akcja('klucz')." };
+          } else if (stanPrzed.kluczOdkryty && !stanPrzed.klucz) {
+            return { stan: stanPrzed, komunikat: "Klucz jest na szafce. Użyj akcja('klucz')." };
+          } else {
+            return { stan: stanPrzed, komunikat: "Nie ma już karty." };
+          }
+          break;
 
-      case "wyjdz":
-        if (stanPrzed.pokoj === 6) {
-          if (!stanPrzed.karta) return { stan: stanPrzed, komunikat: "Nie masz karty." };
-          if (!stanPrzed.zasilanie) return { stan: stanPrzed, komunikat: "Nie ma zasilania." };
-          zmiany.wygrana = true;
-          komunikat = "Otwierasz wyjście i uciekasz.";
-        } else if (stanPrzed.pokoj === 1) {
-          if (!stanPrzed.okno) return { stan: stanPrzed, komunikat: "Okno jest zamknięte.   " };
-          zmiany.wygrana = true;
-          komunikat = "Uciekasz przez okno.";
-        } else {
-          return { stan: stanPrzed, komunikat: "Nie możesz stąd wyjść." };
-        }
-        break;
+        case "klucz":
+          if (stanPrzed.pokoj !== 3 || stanPrzed.klucz || !stanPrzed.karta || !stanPrzed.kluczOdkryty) {
+            return { stan: stanPrzed, komunikat: "Nie ma tu klucza." };
+          }
+          zmiany.klucz = true;
+          komunikat = "Zabierasz klucz. Otworzysz nim drzwi w bibliotece.";
+          break;
 
-      default:
-        return { stan: stanPrzed, komunikat: "Nieznana komenda. Wpisz gra.pomoc()." };
+        case "bezpiecznik":
+          if (stanPrzed.pokoj !== 4 || stanPrzed.bezpiecznik || stanPrzed.zasilanie) {
+            return { stan: stanPrzed, komunikat: "Nie ma tu bezpiecznika." };
+          }
+          zmiany.bezpiecznik = true;
+          komunikat = "Zabierasz bezpiecznik.";
+          break;
+
+        case "napraw":
+          if (stanPrzed.pokoj !== 5 || stanPrzed.zasilanie) {
+            return { stan: stanPrzed, komunikat: "Nie ma tu nic do naprawy." };
+          }
+          if (!stanPrzed.bezpiecznik) {
+            return { stan: stanPrzed, komunikat: "Nie masz bezpiecznika." };
+          }
+          zmiany.bezpiecznik = false;
+          zmiany.zasilanie = true;
+          komunikat = "Naprawiasz zasilanie.";
+          break;
+
+        case "otworz":
+          if (stanPrzed.pokoj === 2) {
+            if (stanPrzed.drzwi) {
+              return { stan: stanPrzed, komunikat: "Drzwi są już otwarte." };
+            }
+            if (!stanPrzed.klucz) {
+              return { stan: stanPrzed, komunikat: stanPrzed.kluczOdkryty ? "Nie masz klucza." : "Nie ma tu nic do otwarcia." };
+            }
+            zmiany.drzwi = true;
+            komunikat = "Otwierasz drzwi do zaplecza.";
+          } else if (stanPrzed.pokoj === 1) {
+            if (stanPrzed.okno) {
+              return { stan: stanPrzed, komunikat: "Okno jest już otwarte." };
+            }
+            if (!stanPrzed.klucz) {
+              return { stan: stanPrzed, komunikat: "Nie masz klucza." };
+            }
+            zmiany.okno = true;
+            komunikat = "Otwierasz okno. Użyj akcja('wyjdz')";
+          } else {
+            return { stan: stanPrzed, komunikat: "Nie ma tu nic do otwarcia." };
+          }
+          break;
+
+        case "wyjdz":
+          if (stanPrzed.pokoj === 6) {
+            if (!stanPrzed.karta) {
+              return { stan: stanPrzed, komunikat: "Nie masz karty." };
+            }
+            if (!stanPrzed.zasilanie) {
+              return { stan: stanPrzed, komunikat: "Nie ma zasilania." };
+            }
+            zmiany.wygrana = true;
+            komunikat = "Otwierasz wyjście i uciekasz.";
+          } else if (stanPrzed.pokoj === 1) {
+            if (!stanPrzed.okno) {
+              return { stan: stanPrzed, komunikat: "Okno jest zamknięte." };
+            }
+            zmiany.wygrana = true;
+            komunikat = "Uciekasz przez okno.";
+          } else {
+            return { stan: stanPrzed, komunikat: "Nie możesz stąd wyjść." };
+          }
+          break;
+
+        default:
+          return { stan: stanPrzed, komunikat: "Nieznana komenda. Wpisz gra.pomoc()." };
+      }
     }
+
+    let nowaEnergia: number = stanPrzed.energia - 1;
+    let stanPo: Stan = { ...stanPrzed, ...zmiany, energia: nowaEnergia };
+
+    if (stanPo.wygrana || nowaEnergia === 0) {
+      stanPo.koniec = true;
+    }
+
+    if (stanPo.wygrana) {
+      komunikat += " Wygrana!";
+    } else if (stanPo.koniec) {
+      komunikat += " Brak energii. Koniec gry.";
+    }
+
+    return { stan: stanPo, komunikat: komunikat };
   }
 
-  let nowaEnergia = stanPrzed.energia - 1;
-  let stanPo = { ...stanPrzed, ...zmiany, energia: nowaEnergia };
-
-  if (stanPo.wygrana || nowaEnergia === 0) stanPo.koniec = true;
-
-  if (stanPo.wygrana) {
-    komunikat += " Wygrana!";
-  } else if (stanPo.koniec) {
-    komunikat += " Brak energii. Koniec gry.";
-  }
-
-  return { stan: stanPo, komunikat: komunikat };
-}
+  window.silnik = {MAKS_ENERGIA, WERSJA, LICZBA_POKOI, stanPoczatkowy, czyStan, przejscie};
+  
+})();

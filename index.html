@@ -9,7 +9,17 @@
 </head>
 <body>
   <h1>Ucieczka z serwerowni</h1>
-  <p>Otwórz konsolę dewelopera (F12 → Console) i wpisz <code>gra.pomoc()</code>.</p>
+  <div>
+    <p>Komendy: gra.start(), gra.status(), gra.mapa(), gra.rozejrzyj(), gra.idz("prawo"), gra.idz("lewo"), gra.akcja("karta"), gra.akcja("klucz"), gra.akcja("bezpiecznik"), gra.akcja("napraw"), gra.akcja("otworz"), gra.akcja("wyjdz"), gra.eksportuj(), gra.importuj(tekst)</p>
+    <p>Udany ruch lub akcja kosztuje 1 energię. Nieudane próby są darmowe.</p>
+  </div>
+  <div>
+    <ol id="mapa"></ol>
+  </div>
+  <div>
+    <input id="komenda" type="text">
+    <p id="wyjscie"></p>
+  </div>
   <hr/>
   <p>Podpowiedź:</p>
   <p>W recepcji spróbuj użyć akcja('karta') dwukrotnie i zobacz co sie stanie</p>
