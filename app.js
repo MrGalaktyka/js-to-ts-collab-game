@@ -66,6 +66,7 @@
         stan = stanPoczatkowy();
         console.log(`UCIECZKA Z SERWEROWNI. Masz ${MAKS_ENERGIA} energii.`);
         let list = document.getElementById("mapa");
+        list.innerHTML = "";
         for (let i = 1; i <= LICZBA_POKOI; i++) {
             let li = document.createElement("li");
             li.setAttribute("id", `pokoj${i.toString()}`);
@@ -193,6 +194,44 @@
         rozejrzyj();
         return true;
     }
+    const output = document.getElementById("wyjscie");
+    const input = document.getElementById("komenda");
+    const button = document.getElementById("aktywacja");
+    function obsluga(linia) {
+        const [komenda, wartosc] = linia.trim().toLowerCase().split(/\s+/);
+        switch (komenda) {
+            case "idz":
+                idz(wartosc);
+                break;
+            case "akcja":
+                akcja(wartosc);
+                break;
+            case "status":
+                status();
+                break;
+            case "start":
+                start();
+                break;
+            case "eksportuj":
+                eksportuj();
+                break;
+            case "importuj":
+                importuj();
+                break;
+            default:
+                output.textContent = "Nieznana komenda.";
+        }
+    }
+    button.addEventListener("click", () => {
+        const linia = input.value;
+        obsluga(linia);
+    });
+    input.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter")
+            return;
+        const linia = input.value;
+        obsluga(linia);
+    });
     window.gra = { idz, akcja, status, mapa, start, rozejrzyj, eksportuj, importuj };
     window.gra.start();
 })();

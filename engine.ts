@@ -243,7 +243,7 @@ interface Window {
           break;
 
         default:
-          return { stan: stanPrzed, komunikat: "Nieznana komenda. Wpisz gra.pomoc()." };
+          return { stan: stanPrzed, komunikat: "Nieznana komenda." };
       }
     }
 

@@ -30,6 +30,7 @@ interface Window {
   }
 
   let stan: Stan = stanPoczatkowy();
+  const output = document.getElementById("wyjscie") as HTMLElement;
 
   function nazwaPokoju(numer: number) {
     switch (numer) {
@@ -58,56 +59,58 @@ interface Window {
 
   function rozejrzyj() {
     if (stan.koniec) {
-      console.log("Koniec gry.");
+      output.textContent = "Koniec gry.";
       return;
     }
 
     switch (nazwaPokoju(stan.pokoj)) {
       case "Zaplecze biblioteki":
-        console.log(stan.okno ? "Okno jest otwarte." : "Okno jest zamknięte. Użyj akcja('otworz')");
+        output.textContent = stan.okno ? "Okno jest otwarte." : "Okno jest zamknięte. Użyj akcja('otworz')";
         break;
 
       case "Biblioteka":
-        console.log(stan.drzwi ? "Drzwi do zaplecza są otwarte." : "Drzwi do zaplecza są zamknięte. Użyj akcja('otworz')");
+        output.textContent = stan.drzwi ? "Drzwi do zaplecza są otwarte." : "Drzwi do zaplecza są zamknięte. Użyj akcja('otworz')";
         break;
 
       case "Recepcja":
-        console.log(stan.karta ? "Biurko jest puste." : "Karta leży na biurku.");
+        output.textContent = stan.karta ? "Biurko jest puste." : "Karta leży na biurku.";
         break;
 
       case "Magazyn":
-        console.log(!stan.bezpiecznik && !stan.zasilanie ? "Bezpiecznik leży na półce." : "Półka jest pusta.");
+        output.textContent = !stan.bezpiecznik && !stan.zasilanie ? "Bezpiecznik leży na półce." : "Półka jest pusta.";
         break;
 
       case "Serwerownia":
-        console.log(stan.zasilanie ? "Zasilanie działa." : "Nie ma zasilania.");
+        output.textContent = stan.zasilanie ? "Zasilanie działa." : "Nie ma zasilania.";
         break;
 
       case "Wyjście":
         if (!stan.karta && !stan.zasilanie) {
-          console.log("Potrzebujesz karty i zasilania.");
+          output.textContent = "Potrzebujesz karty i zasilania.";
         } else if (!stan.karta) {
-          console.log("Potrzebujesz karty.");
+          output.textContent = "Potrzebujesz karty.";
         } else if (!stan.zasilanie) {
-          console.log("Potrzebujesz zasilania.");
+          output.textContent = "Potrzebujesz zasilania.";
         } else {
-          console.log("Możesz uciekać. Użyj akcja('wyjdz').");
+          output.textContent = "Możesz uciekać. Użyj akcja('wyjdz').";
         }
         break;
 
       case "???":
-        console.log("Nie wiesz, co to za pokój.");
+        output.textContent = "Nie wiesz, co to za pokój.";
         break;
 
       default:
-        console.log("Nieznany pokój.");
+        output.textContent = "Nieznany pokój.";
     }
   }
 
   function start() {
     stan = stanPoczatkowy();
-    console.log(`UCIECZKA Z SERWEROWNI. Masz ${MAKS_ENERGIA} energii.`);
+    output.textContent = `UCIECZKA Z SERWEROWNI. Masz ${MAKS_ENERGIA} energii.`;
+
     let list = document.getElementById("mapa") as HTMLOListElement;
+    list.innerHTML = "";
     for(let i: number = 1; i <= LICZBA_POKOI; i++) {
       let li = document.createElement("li") as HTMLLIElement;
       li.setAttribute("id", `pokoj${i.toString()}`);
@@ -119,11 +122,11 @@ interface Window {
   }
 
   function status() {
-    console.log(`Pokój: ${stan.pokoj} - ${nazwaPokoju(stan.pokoj)}`);
-    console.log(`Energia: ${stan.energia}`);
-    console.log(`Karta: ${stan.karta ? "tak" : "nie"}`);
-    console.log(`Bezpiecznik: ${stan.bezpiecznik ? "tak" : "nie"}`);
-    console.log(`Zasilanie: ${stan.zasilanie ? "tak" : "nie"}`);
+    output.textContent = `Pokój: ${stan.pokoj} - ${nazwaPokoju(stan.pokoj)}`;
+    output.textContent += `Energia: ${stan.energia}`;
+    output.textContent += `Karta: ${stan.karta ? "tak" : "nie"}`;
+    output.textContent += `Bezpiecznik: ${stan.bezpiecznik ? "tak" : "nie"}`;
+    output.textContent += `Zasilanie: ${stan.zasilanie ? "tak" : "nie"}`;
 
     if (stan.kluczOdkryty || stan.klucz) {
       console.log(`Klucz: ${stan.klucz ? "tak" : "do zebrania"}`);
@@ -251,10 +254,51 @@ interface Window {
     return true;
   }
 
-  const wyjscie = document.getElementById("wyjscie") as HTMLElement;
-  const komenda = document.getElementById("komenda") as HTMLInputElement;
+  const input = document.getElementById("komenda") as HTMLInputElement;
+  const button = document.getElementById("aktywacja") as HTMLInputElement;
 
+  function obsluga(linia: string) {
+    const [komenda, wartosc] = linia.trim().toLowerCase().split(/\s+/);
+    
+    switch (komenda) {
+      case "idz":
+        idz(wartosc);
+        break;
 
+      case "akcja":
+        akcja(wartosc);
+        break;
+
+      case "status":
+        status();
+        break;
+
+      case "start":
+        start();
+        break;
+
+      case "eksportuj":
+        eksportuj();
+        break;
+
+      case "importuj":
+        importuj();
+        break;
+
+      default:
+        output.textContent = "Nieznana komenda.";
+    }
+  }
+
+  button.addEventListener("click", () => {
+    const linia: string = input.value;
+    obsluga(linia);
+  })
+  input.addEventListener("keydown", (e: KeyboardEvent) => {
+    if (e.key !== "Enter") return;
+    const linia: string = input.value;
+    obsluga(linia);
+  })
 
   window.gra = { idz, akcja, status, mapa, start, rozejrzyj, eksportuj, importuj };
   window.gra.start();
