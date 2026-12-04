@@ -244,4 +244,4 @@
     });
     window.gra = { idz, akcja, status, mapa, start, rozejrzyj, eksportuj, importuj };
     window.gra.start();
-})();
+})(); 

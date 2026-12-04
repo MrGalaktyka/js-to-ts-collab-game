@@ -20,10 +20,12 @@ interface Window {
     koniec: boolean,
     wygrana: boolean
   }
+
   interface Wynik {
     stan: Stan,
     komunikat: string
   }
+  
   interface Kandydat {
     wersja: number,
     stan: Stan
@@ -318,4 +320,4 @@ interface Window {
 
   window.gra = { idz, akcja, status, mapa, start, rozejrzyj, eksportuj, importuj };
   window.gra.start();
-})();
+})(); 

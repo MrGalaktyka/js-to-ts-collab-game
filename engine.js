@@ -224,4 +224,4 @@
         return { stan: stanPo, komunikat: komunikat };
     }
     window.silnik = { MAKS_ENERGIA, WERSJA, LICZBA_POKOI, stanPoczatkowy, czyStan, przejscie };
-})();
+})(); 
