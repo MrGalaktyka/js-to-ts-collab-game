@@ -105,10 +105,10 @@
             let numerDocelowy = stanPrzed.pokoj + krok;
             let pokojDocelowy = znajdzPokoj(numerDocelowy);
             if (pokojDocelowy === undefined) {
-                return { stan: stanPrzed, komunikat: "Ściana." };
+                return { stan: stanPrzed, komunikat: "Brak przejścia ściana." };
             }
             if (stanPrzed.pokoj === 2 && komenda === "lewo" && !stanPrzed.drzwi) {
-                return { stan: stanPrzed, komunikat: "Drzwi są zamknięte. Użyj akcja('otworz')" };
+                return { stan: stanPrzed, komunikat: "Drzwi są zamknięte." };
             }
             zmiany.pokoj = numerDocelowy;
             komunikat = "Przechodzisz do pokoju " + numerDocelowy + ".";
@@ -125,10 +125,10 @@
                     }
                     else if (!stanPrzed.kluczOdkryty && !stanPrzed.klucz) {
                         let nowyStan = Object.assign(Object.assign({}, stanPrzed), { kluczOdkryty: true });
-                        return { stan: nowyStan, komunikat: "Nie ma już karty. Ale obok Biblii JavaScript, która lezy na szafce widzisz klucz. Użyj akcja('klucz')." };
+                        return { stan: nowyStan, komunikat: "Nie ma już karty. Ale obok Biblii JavaScript, która lezy na szafce widzisz klucz." };
                     }
                     else if (stanPrzed.kluczOdkryty && !stanPrzed.klucz) {
-                        return { stan: stanPrzed, komunikat: "Klucz jest na szafce. Użyj akcja('klucz')." };
+                        return { stan: stanPrzed, komunikat: "Klucz jest na szafce." };
                     }
                     else {
                         return { stan: stanPrzed, komunikat: "Nie ma już karty." };
@@ -162,7 +162,7 @@
                 case "otworz":
                     if (stanPrzed.pokoj === 2) {
                         if (stanPrzed.drzwi) {
-                            return { stan: stanPrzed, komunikat: "Drzwi są już otwarte." };
+                            return { stan: stanPrzed, komunikat: "Drzwi są odblokowane. Użyj akcja wyjdz." };
                         }
                         if (!stanPrzed.klucz) {
                             return { stan: stanPrzed, komunikat: stanPrzed.kluczOdkryty ? "Nie masz klucza." : "Nie ma tu nic do otwarcia." };
@@ -178,7 +178,7 @@
                             return { stan: stanPrzed, komunikat: "Nie masz klucza." };
                         }
                         zmiany.okno = true;
-                        komunikat = "Otwierasz okno. Użyj akcja('wyjdz')";
+                        komunikat = "Otwierasz okno. Użyj akcja wyjdz.";
                     }
                     else {
                         return { stan: stanPrzed, komunikat: "Nie ma tu nic do otwarcia." };
@@ -207,7 +207,7 @@
                     }
                     break;
                 default:
-                    return { stan: stanPrzed, komunikat: "Nieznana komenda. Wpisz gra.pomoc()." };
+                    return { stan: stanPrzed, komunikat: "Nieznana komenda." };
             }
         }
         let nowaEnergia = stanPrzed.energia - 1;

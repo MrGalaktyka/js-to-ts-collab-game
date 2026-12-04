@@ -65,11 +65,11 @@ interface Window {
 
     switch (nazwaPokoju(stan.pokoj)) {
       case "Zaplecze biblioteki":
-        output.textContent = stan.okno ? "Okno jest otwarte." : "Okno jest zamknięte. Użyj akcja('otworz')";
+        output.textContent = stan.okno ? "Okno jest otwarte. Użyj akcja wyjdz." : "Okno jest zamknięte.";
         break;
 
       case "Biblioteka":
-        output.textContent = stan.drzwi ? "Drzwi do zaplecza są otwarte." : "Drzwi do zaplecza są zamknięte. Użyj akcja('otworz')";
+        output.textContent = stan.drzwi ? "Drzwi do zaplecza są otwarte." : "Drzwi do zaplecza są zamknięte.";
         break;
 
       case "Recepcja":
@@ -92,7 +92,7 @@ interface Window {
         } else if (!stan.zasilanie) {
           output.textContent = "Potrzebujesz zasilania.";
         } else {
-          output.textContent = "Możesz uciekać. Użyj akcja('wyjdz').";
+          output.textContent = "Drzwi są odblokowane. Użyj akcja wyjdz.";
         }
         break;
 
@@ -118,36 +118,39 @@ interface Window {
       list.appendChild(li);
     }
     mapa();
+
+    const komunikat = output.textContent;
     rozejrzyj();
+    output.textContent = komunikat + "\n" + output.textContent;
   }
 
   function status() {
     output.textContent = `Pokój: ${stan.pokoj} - ${nazwaPokoju(stan.pokoj)}`;
-    output.textContent += `Energia: ${stan.energia}`;
-    output.textContent += `Karta: ${stan.karta ? "tak" : "nie"}`;
-    output.textContent += `Bezpiecznik: ${stan.bezpiecznik ? "tak" : "nie"}`;
-    output.textContent += `Zasilanie: ${stan.zasilanie ? "tak" : "nie"}`;
+    output.textContent += `\nEnergia: ${stan.energia}`;
+    output.textContent += `\nKarta: ${stan.karta ? "tak" : "nie"}`;
+    output.textContent += `\nBezpiecznik: ${stan.bezpiecznik ? "tak" : "nie"}`;
+    output.textContent += `\nZasilanie: ${stan.zasilanie ? "tak" : "nie"}`;
 
     if (stan.kluczOdkryty || stan.klucz) {
-      console.log(`Klucz: ${stan.klucz ? "tak" : "do zebrania"}`);
+      output.textContent += `\nKlucz: ${stan.klucz ? "tak" : "do zebrania"}`;
     }
 
     if (stan.klucz || stan.drzwi) {
       if (stan.drzwi) {
-        console.log("Drzwi: otwarte");
+        output.textContent += "\nDrzwi: otwarte";
       } else if (stan.pokoj === 2) {
-        console.log("Drzwi: zamknięte");
+        output.textContent += "\nDrzwi: zamknięte";
       } else {
-        console.log("Drzwi: nieznane");
+        output.textContent += "\nDrzwi: nieznane";
       }
     }
 
     if (stan.drzwi || stan.okno || stan.pokoj === 1) {
-      console.log(`Okno: ${stan.okno ? "otwarte" : "zamknięte"}`);
+      output.textContent += `\nOkno: ${stan.okno ? "otwarte" : "zamknięte"}`;
     }
 
-    console.log(`Koniec: ${stan.koniec ? "tak" : "nie"}`);
-    console.log(`Wygrana: ${stan.wygrana ? "tak" : "nie"}`);
+    output.textContent += `\nKoniec: ${stan.koniec ? "tak" : "nie"}`;
+    output.textContent += `\nWygrana: ${stan.wygrana ? "tak" : "nie"}`;
   }
 
   function mapa() {
@@ -166,20 +169,20 @@ interface Window {
     let wynik: Wynik = przejscie(stanPrzed, komenda);
     stan = wynik.stan;
 
-    console.log(wynik.komunikat);
+    output.textContent = wynik.komunikat;
 
     if (stan.pokoj !== stanPrzed.pokoj && !stan.koniec) {
       rozejrzyj();
     }
-    if (stan.energia !== stanPrzed.energia) {
-      console.log("Energia: " + stan.energia);
+    if (stan.energia !== stanPrzed.energia || !stan.wygrana) {
+      output.textContent += "\nEnergia: " + stan.energia;
     }
 
     if(stan.wygrana) {
-      console.log("WYGRANA! Uciekłeś z serwerowni. Możesz wrócić do domu.");
+      output.textContent += "\nWYGRANA! Uciekłeś z serwerowni. Możesz wrócić do domu. \nWpisz start by zacząć od nowa.";
     } else if(stan.energia === 0) {
       stan.koniec = true;
-      console.log("PRZEGRANA. Zasilanie awaryjne padło. Wpisz start().");
+      output.textContent += "\nPRZEGRANA. Zasilanie awaryjne padło. \nWpisz start by zacząć od nowa.";
     }
     mapa();
   }
@@ -194,14 +197,14 @@ interface Window {
 
   function eksportuj() {
     const postep: string = JSON.stringify({ wersja: WERSJA, stan: stan });
-    console.log(postep);
+    output.textContent = `Eksportowane dane: \n${postep}`;
   }
 
   function importuj() {
     let tekst = prompt('Wklej dane importu') as string;
 
     if (typeof tekst !== "string" || tekst.trim() === "") {
-      console.log("Brak tekstu do wczytania.");
+      output.textContent = "Brak tekstu do wczytania.";
       return false;
     }
 
@@ -209,20 +212,20 @@ interface Window {
     try {
       kandydat = JSON.parse(tekst);
     } catch {
-      console.log("Błędny JSON.");
+      output.textContent = "Błędny JSON.";
       return false;
     }
 
     if (kandydat === null || typeof kandydat !== "object" || Array.isArray(kandydat)) {
-      console.log("Błędny zapis.");
+      output.textContent = "Błędny zapis.";
       return false;
     }
     if (kandydat.wersja !== WERSJA) {
-      console.log("Nieobsługiwana wersja zapisu.");
+      output.textContent = "Nieobsługiwana wersja zapisu.";
       return false;
     }
     if (kandydat.stan === null || typeof kandydat.stan !== "object" || Array.isArray(kandydat.stan)) {
-      console.log("Brak stanu w zapisie.");
+      output.textContent = "Brak stanu w zapisie.";
       return false;
     }
 
@@ -243,14 +246,23 @@ interface Window {
     };
 
     if (!czyStan(nowyStan)) {
-      console.log("Błędne dane zapisu.");
+      output.textContent = "Błędne dane zapisu.";
       return false;
     }
 
     stan = nowyStan;
-    console.log("Wczytano zapis.");
+    output.textContent = "Wczytano zapis.";
+
+    mapa();
+
+    const komunikat = output.textContent;
     status();
+    output.textContent = komunikat + "\n" + output.textContent;
+
+    const poprzedniKomunikat = output.textContent;
     rozejrzyj();
+    output.textContent = poprzedniKomunikat + "\n\n" + output.textContent;
+
     return true;
   }
 
@@ -275,6 +287,10 @@ interface Window {
 
       case "start":
         start();
+        break;
+
+      case "rozejrzyj":
+        rozejrzyj();
         break;
 
       case "eksportuj":
@@ -302,5 +318,4 @@ interface Window {
 
   window.gra = { idz, akcja, status, mapa, start, rozejrzyj, eksportuj, importuj };
   window.gra.start();
-
 })();
